@@ -1,3 +1,4 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_markdown
 
 Bazel rules to compose markdown **fragments** into **documents**, with a
@@ -14,8 +15,17 @@ README materialized into the source tree).
 
 ## Install
 
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
+
+```
+common --registry=https://registry.tbzl.dev/
+common --registry=https://bcr.bazel.build/
+```
+
+Then in `MODULE.bazel`:
+
 ```starlark
-bazel_dep(name = "rules_markdown", version = "0.0.1")
+bazel_dep(name = "rules_markdown", version = "0.0.3")
 ```
 
 ## Usage
@@ -29,17 +39,18 @@ markdown_fragment(name = "usage", src = "usage.md", title = "Usage", weight = 10
 markdown_document(
     name = "guide",
     out = "GUIDE.md",
-    template = "GUIDE.md.tmpl",   # has <!-- TOC --> and <!-- FRAGMENTS -->
+    template = "GUIDE.md.tmpl",   # marks where TOC and FRAGMENTS go, see examples/basic
     fragments = [":intro", ":usage"],
     write_to = "GUIDE.md",        # bazel run //:guide.write ; bazel test //:guide.write_test
 )
 ```
 
 A fragment deep-links to another by writing `mdref:<handle>` in its body, where
-`<handle>` is the target fragment's `anchor` (default: its target name):
+`<handle>` is the target fragment's `anchor` (default: its target name). To link
+to the fragment above, `<handle>` is `intro`:
 
 ```markdown
-See [the introduction](mdref:intro) for the idea.
+See [the introduction](mdref:<handle>) for the idea.
 ```
 
 `md_gen` rewrites that to the Introduction section's final anchor; with
@@ -55,3 +66,7 @@ dangling-link gate, `write_source_files` materialization. The renderer is a
 parse-free Python tool (host `python3`); a v0.2 will move to a hermetic
 CommonMark renderer (comrak) + Bazel-checked deep-link edges. See the
 [CHANGELOG](CHANGELOG.md).
+
+## API reference
+
+- [`defs.md`](docs/defs.md): `markdown_fragment`, `MarkdownDocInfo`, `MarkdownFragmentInfo`, `markdown_document`, `markdown_link_aspect`
